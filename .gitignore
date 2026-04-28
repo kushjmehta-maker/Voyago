@@ -50,6 +50,12 @@ env/
 .ruff_cache/
 *.egg-info/
 dist/
+# Drizzle compiled config (drizzle-kit manages its own compilation)
+packages/db/drizzle.config.js
+packages/db/drizzle.config.js.map
+packages/db/drizzle.config.d.ts
+packages/db/drizzle.config.d.ts.map
+
 # Testing
 coverage
 .coverage
