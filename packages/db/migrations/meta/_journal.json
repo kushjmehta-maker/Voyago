@@ -36,6 +36,13 @@
       "when": 1714234567004,
       "tag": "0005_trips_core",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1714234567005,
+      "tag": "0006_media",
+      "breakpoints": true
     }
   ]
 }
