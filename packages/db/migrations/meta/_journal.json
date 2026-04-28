@@ -43,6 +43,13 @@
       "when": 1714234567005,
       "tag": "0006_media",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1714234567006,
+      "tag": "0007_ai_extractions",
+      "breakpoints": true
     }
   ]
 }

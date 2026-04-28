@@ -14,6 +14,7 @@
   "dependencies": {
     "@fastify/rate-limit": "^9.1.0",
     "@voyago/media-service": "workspace:*",
+    "@voyago/ai-extraction-service": "workspace:*",
     "@voyago/auth-service": "workspace:*",
     "@voyago/config": "workspace:*",
     "@voyago/db": "workspace:*",

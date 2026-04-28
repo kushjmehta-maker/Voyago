@@ -19,6 +19,8 @@ const Schema = z.object({
   RESEND_FROM_EMAIL: z.string().default('hello@voyago.app'),
   OTP_RATE_LIMIT_PER_HOUR: z.coerce.number().default(5),
   OTP_TEST_BYPASS_DESTINATIONS: z.string().default(''),
+  // AI worker
+  AI_WORKER_URL: z.string().url().default('http://localhost:8000'),
 })
 
 export const env = Schema.parse(process.env)

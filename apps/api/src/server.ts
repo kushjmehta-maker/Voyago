@@ -4,6 +4,7 @@ import { createClient } from '@voyago/db'
 import { registerAuthModule, parseAuthEnv } from '@voyago/auth-service'
 import { registerTripModule } from '@voyago/trip-service'
 import { registerMediaModule } from '@voyago/media-service'
+import { registerAiExtractionModule } from '@voyago/ai-extraction-service'
 import { correlationIdPlugin } from './plugins/correlation-id.plugin.js'
 import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
@@ -24,6 +25,7 @@ export async function buildApp() {
   const authModule = registerAuthModule(app, { db, env: authEnv })
   registerTripModule(app, { db, auth: authModule })
   registerMediaModule(app, { db, auth: authModule, redisUrl: env.REDIS_URL })
+  registerAiExtractionModule(app, { db, redisUrl: env.REDIS_URL, aiWorkerUrl: env.AI_WORKER_URL })
 
   return app
 }

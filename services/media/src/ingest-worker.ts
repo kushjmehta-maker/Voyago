@@ -1,4 +1,4 @@
-import { createWorker, QUEUES } from '@voyago/queue'
+import { createWorker, createQueue, QUEUES } from '@voyago/queue'
 import type { RedisOptions } from '@voyago/queue'
 import type { Db } from '@voyago/db'
 import type { Worker } from '@voyago/queue'
@@ -11,6 +11,8 @@ export interface MediaIngestJobData {
 }
 
 export function startMediaIngestWorker(db: Db, connection: RedisOptions): Worker {
+  const aiExtractionQueue = createQueue(QUEUES.AI_EXTRACTION, connection)
+
   const worker = createWorker<MediaIngestJobData>(
     QUEUES.MEDIA_INGEST,
     async (job) => {
@@ -35,6 +37,21 @@ export function startMediaIngestWorker(db: Db, connection: RedisOptions): Worker
         }
 
         await updateMediaAfterFetch(db, mediaId, meta)
+
+        // Enqueue AI extraction — best-effort, Redis unavailability is non-fatal
+        try {
+          await aiExtractionQueue.add(
+            'extract',
+            { mediaId },
+            {
+              jobId: `extract:${mediaId}`,
+              attempts: 3,
+              backoff: { type: 'exponential', delay: 10_000 },
+            },
+          )
+        } catch {
+          // Extraction can be triggered later via a manual retry mechanism
+        }
       } catch (err) {
         const reason = err instanceof Error ? err.message : String(err)
         await markMediaFailed(db, mediaId, reason, (media.retryCount ?? 0) + 1)
