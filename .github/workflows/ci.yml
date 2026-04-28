@@ -9,6 +9,7 @@ jobs:
         ports: ['5432:5432']
         env:
           POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: voyago
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 5
       redis:
@@ -18,6 +19,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/voyago
       REDIS_URL: redis://localhost:6379
       NODE_ENV: development
+      JWT_SECRET: ci-test-secret-that-is-at-least-sixty-four-characters-long-for-tests!!
+      OTP_TEST_BYPASS_DESTINATIONS: '+10000000000,test@voyago.dev'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v3
@@ -28,6 +31,7 @@ jobs:
           node-version: 20
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @voyago/db db:migrate
       - run: pnpm turbo lint typecheck test build
       - uses: actions/setup-python@v5
         with:

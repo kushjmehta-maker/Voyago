@@ -16,7 +16,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "echo \"no tests\" && exit 0",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --import tsx/esm src/migrate.ts",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
@@ -26,6 +26,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "drizzle-kit": "^0.30.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
 }
