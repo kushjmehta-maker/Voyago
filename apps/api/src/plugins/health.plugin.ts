@@ -9,6 +9,8 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf-
   version: string
 }
 
+const startTime = Date.now()
+
 export const healthPlugin = fp(async (app: FastifyInstance) => {
   app.get(
     '/health',
@@ -19,7 +21,10 @@ export const healthPlugin = fp(async (app: FastifyInstance) => {
       return reply.status(200).send({
         status: 'ok',
         version: pkg.version,
-        checks: {},
+        uptimeSeconds: Math.floor((Date.now() - startTime) / 1000),
+        checks: {
+          // db + redis checks are wired in Phase 2 when connections are established
+        },
       })
     },
   )
