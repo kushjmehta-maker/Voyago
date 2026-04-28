@@ -58,6 +58,9 @@ importers:
       '@voyago/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@voyago/trip-service':
+        specifier: workspace:*
+        version: link:../../services/trip
       dotenv:
         specifier: ^16.4.0
         version: 16.6.1
@@ -295,6 +298,49 @@ importers:
       tsx:
         specifier: ^4.19.0
         version: 4.21.0
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(terser@5.46.2)
+
+  services/trip:
+    dependencies:
+      '@voyago/auth-service':
+        specifier: workspace:*
+        version: link:../auth
+      '@voyago/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@voyago/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
+      '@voyago/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
+      drizzle-orm:
+        specifier: ^0.38.0
+        version: 0.38.4(@types/react@18.3.28)(postgres@3.4.9)(react@18.3.1)
+      fastify:
+        specifier: ^4.28.0
+        version: 4.29.1
+      fastify-plugin:
+        specifier: ^4.5.0
+        version: 4.5.1
+      zod:
+        specifier: ^3.23.0
+        version: 3.25.76
+    devDependencies:
+      '@types/bcryptjs':
+        specifier: ^2.4.6
+        version: 2.4.6
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
+      bcryptjs:
+        specifier: ^2.4.3
+        version: 2.4.3
       typescript:
         specifier: ^5.7.0
         version: 5.9.3

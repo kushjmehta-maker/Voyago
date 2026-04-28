@@ -2,6 +2,7 @@ import Fastify from 'fastify'
 import { env } from './env.js'
 import { createClient } from '@voyago/db'
 import { registerAuthModule, parseAuthEnv } from '@voyago/auth-service'
+import { registerTripModule } from '@voyago/trip-service'
 import { correlationIdPlugin } from './plugins/correlation-id.plugin.js'
 import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
@@ -19,7 +20,8 @@ export async function buildApp() {
   await app.register(rateLimitPlugin)
   await app.register(healthPlugin, { db, redisUrl: env.REDIS_URL })
 
-  registerAuthModule(app, { db, env: authEnv })
+  const authModule = registerAuthModule(app, { db, env: authEnv })
+  registerTripModule(app, { db, auth: authModule })
 
   return app
 }
