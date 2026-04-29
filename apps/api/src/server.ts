@@ -10,6 +10,7 @@ import { registerPersonalizationModule } from '@voyago/personalization-service'
 import { registerItineraryModule } from '@voyago/itinerary-engine-service'
 import { registerRoutingModule } from '@voyago/routing-service'
 import { registerStayModule } from '@voyago/stay-service'
+import { registerCollaborationModule } from '@voyago/collaboration-service'
 import { correlationIdPlugin } from './plugins/correlation-id.plugin.js'
 import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
@@ -41,6 +42,7 @@ export async function buildApp() {
     defaultMode: env.ROUTING_DEFAULT_MODE,
   })
   await registerStayModule(app, { db, auth: authModule })
+  await registerCollaborationModule(app, { db, auth: authModule })
 
   return app
 }

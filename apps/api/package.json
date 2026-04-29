@@ -25,6 +25,7 @@
     "@voyago/itinerary-engine-service": "workspace:*",
     "@voyago/routing-service": "workspace:*",
     "@voyago/stay-service": "workspace:*",
+    "@voyago/collaboration-service": "workspace:*",
     "@voyago/trip-service": "workspace:*",
     "dotenv": "^16.4.0",
     "drizzle-orm": "^0.38.0",

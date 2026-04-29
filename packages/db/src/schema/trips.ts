@@ -35,6 +35,12 @@ export const tripItemKindEnum = pgEnum('trip_item_kind', [
 ])
 
 export const collabRoleEnum = pgEnum('collab_role', ['viewer', 'editor', 'owner'])
+export const inviteStatusEnum = pgEnum('invite_status', [
+  'pending',
+  'accepted',
+  'declined',
+  'expired',
+])
 
 export const trips = pgTable('trips', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -106,12 +112,15 @@ export const tripCollaborators = pgTable('trip_collaborators', {
   userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
   invitedEmail: text('invited_email'),
   role: collabRoleEnum('role').notNull().default('editor'),
-  invitedBy: uuid('invited_by')
-    .notNull()
-    .references(() => users.id),
+  invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
   inviteToken: text('invite_token').unique(),
+  // Phase 11 columns
+  inviteEmail: text('invite_email'),
+  status: inviteStatusEnum('status').notNull().default('pending'),
   invitedAt: timestamp('invited_at', { withTimezone: true }).notNull().defaultNow(),
   acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
 export const tripShares = pgTable('trip_shares', {
