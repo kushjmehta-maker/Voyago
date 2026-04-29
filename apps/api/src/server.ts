@@ -8,6 +8,7 @@ import { registerAiExtractionModule } from '@voyago/ai-extraction-service'
 import { registerPlaceEnrichmentModule } from '@voyago/place-enrichment-service'
 import { registerPersonalizationModule } from '@voyago/personalization-service'
 import { registerItineraryModule } from '@voyago/itinerary-engine-service'
+import { registerRoutingModule } from '@voyago/routing-service'
 import { correlationIdPlugin } from './plugins/correlation-id.plugin.js'
 import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
@@ -32,6 +33,12 @@ export async function buildApp() {
   registerPlaceEnrichmentModule(app, { db, redisUrl: env.REDIS_URL })
   registerPersonalizationModule(app, { db, auth: authModule })
   registerItineraryModule(app, { db, auth: authModule, redisUrl: env.REDIS_URL })
+  registerRoutingModule(app, {
+    db,
+    auth: authModule,
+    ...(env.MAPBOX_ACCESS_TOKEN !== undefined ? { mapboxToken: env.MAPBOX_ACCESS_TOKEN } : {}),
+    defaultMode: env.ROUTING_DEFAULT_MODE,
+  })
 
   return app
 }

@@ -26,6 +26,9 @@ const Schema = z.object({
   GOOGLE_PLACES_DAILY_BUDGET_USD: z.coerce.number().default(5),
   OSM_NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org'),
   OSM_USER_AGENT: z.string().default('voyago-api/1.0 (ops@voyago.app)'),
+  // Routing
+  MAPBOX_ACCESS_TOKEN: z.string().optional(),
+  ROUTING_DEFAULT_MODE: z.enum(['scooter', 'drive', 'walk']).default('scooter'),
 })
 
 export const env = Schema.parse(process.env)
