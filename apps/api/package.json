@@ -16,6 +16,7 @@
     "@voyago/media-service": "workspace:*",
     "@voyago/ai-extraction-service": "workspace:*",
     "@voyago/place-enrichment-service": "workspace:*",
+    "@voyago/personalization-service": "workspace:*",
     "@voyago/auth-service": "workspace:*",
     "@voyago/config": "workspace:*",
     "@voyago/db": "workspace:*",

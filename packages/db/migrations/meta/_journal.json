@@ -57,6 +57,13 @@
       "when": 1714234567007,
       "tag": "0008_places",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1714234567008,
+      "tag": "0009_user_signals",
+      "breakpoints": true
     }
   ]
 }
