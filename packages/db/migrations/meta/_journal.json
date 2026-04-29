@@ -71,6 +71,13 @@
       "when": 1714234567009,
       "tag": "0010_routing_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1714234567010,
+      "tag": "0011_stays",
+      "breakpoints": true
     }
   ]
 }

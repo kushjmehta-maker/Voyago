@@ -1,0 +1,47 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  doublePrecision,
+  numeric,
+  timestamp,
+  jsonb,
+} from 'drizzle-orm/pg-core'
+
+export const stays = pgTable('stays', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tripId: uuid('trip_id').notNull(),
+  clusterIndex: integer('cluster_index').notNull().default(0),
+  partner: text('partner').notNull(),
+  partnerHotelId: text('partner_hotel_id').notNull(),
+  name: text('name').notNull(),
+  lat: doublePrecision('lat').notNull(),
+  lng: doublePrecision('lng').notNull(),
+  address: text('address'),
+  starRating: numeric('star_rating', { precision: 2, scale: 1 }),
+  reviewScore: numeric('review_score', { precision: 3, scale: 1 }),
+  reviewCount: integer('review_count').notNull().default(0),
+  priceInr: integer('price_inr'),
+  currency: text('currency').notNull().default('INR'),
+  affiliateUrl: text('affiliate_url').notNull(),
+  thumbnailUrl: text('thumbnail_url'),
+  vibeTags: text('vibe_tags').array().notNull().default([]),
+  rankScore: numeric('rank_score', { precision: 6, scale: 4 }).notNull().default('0'),
+  rankPosition: integer('rank_position'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const affiliateEvents = pgTable('affiliate_events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  tripId: uuid('trip_id'),
+  stayId: uuid('stay_id'),
+  partner: text('partner').notNull(),
+  eventType: text('event_type').notNull(),
+  trackingId: text('tracking_id').notNull().unique(),
+  amountInr: integer('amount_inr'),
+  metadata: jsonb('metadata').notNull().default({}),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

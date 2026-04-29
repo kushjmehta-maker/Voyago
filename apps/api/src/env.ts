@@ -29,6 +29,10 @@ const Schema = z.object({
   // Routing
   MAPBOX_ACCESS_TOKEN: z.string().optional(),
   ROUTING_DEFAULT_MODE: z.enum(['scooter', 'drive', 'walk']).default('scooter'),
+  // Affiliate partners
+  BOOKING_COM_AFFILIATE_ID: z.string().default('voyago'),
+  MMT_AFFILIATE_ID: z.string().default('voyago'),
+  AGODA_AFFILIATE_ID: z.string().default('voyago'),
 })
 
 export const env = Schema.parse(process.env)

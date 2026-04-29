@@ -9,6 +9,7 @@ import { registerPlaceEnrichmentModule } from '@voyago/place-enrichment-service'
 import { registerPersonalizationModule } from '@voyago/personalization-service'
 import { registerItineraryModule } from '@voyago/itinerary-engine-service'
 import { registerRoutingModule } from '@voyago/routing-service'
+import { registerStayModule } from '@voyago/stay-service'
 import { correlationIdPlugin } from './plugins/correlation-id.plugin.js'
 import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
@@ -39,6 +40,7 @@ export async function buildApp() {
     ...(env.MAPBOX_ACCESS_TOKEN !== undefined ? { mapboxToken: env.MAPBOX_ACCESS_TOKEN } : {}),
     defaultMode: env.ROUTING_DEFAULT_MODE,
   })
+  await registerStayModule(app, { db, auth: authModule })
 
   return app
 }
