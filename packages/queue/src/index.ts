@@ -11,6 +11,7 @@ export const QUEUES = {
   PLACE_ENRICHMENT: 'place-enrichment',
   ROUTING: 'routing',
   NOTIFICATION: 'notification',
+  TRIP_ITINERARY_REBUILD: 'trip-itinerary-rebuild',
 } as const
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES]

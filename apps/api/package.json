@@ -22,6 +22,7 @@
     "@voyago/db": "workspace:*",
     "@voyago/logger": "workspace:*",
     "@voyago/shared-types": "workspace:*",
+    "@voyago/itinerary-engine-service": "workspace:*",
     "@voyago/trip-service": "workspace:*",
     "dotenv": "^16.4.0",
     "drizzle-orm": "^0.38.0",
