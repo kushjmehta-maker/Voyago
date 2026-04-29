@@ -6,25 +6,25 @@
 
 We run three environments. Same code, different config. No special branches per env.
 
-| Env | URL | Branch | DB | Purpose |
-|---|---|---|---|---|
-| `dev` | localhost | feature branches | local Postgres in Docker | active development |
-| `staging` | `*-staging.voyago.app` | `main` (auto-deploy on push) | Supabase staging project | pre-prod smoke + e2e |
-| `prod` | `voyago.app`, `api.voyago.app` | `main` after manual promote | Supabase prod project | real users |
+| Env       | URL                            | Branch                       | DB                       | Purpose              |
+| --------- | ------------------------------ | ---------------------------- | ------------------------ | -------------------- |
+| `dev`     | localhost                      | feature branches             | local Postgres in Docker | active development   |
+| `staging` | `*-staging.voyago.app`         | `main` (auto-deploy on push) | Supabase staging project | pre-prod smoke + e2e |
+| `prod`    | `voyago.app`, `api.voyago.app` | `main` after manual promote  | Supabase prod project    | real users           |
 
 `prod` deploys are gated by a GitHub Actions manual approval step on the `release` workflow. We never auto-promote.
 
 ## Hosting topology
 
-| Component | Provider | Region | Why |
-|---|---|---|---|
-| Web (Next.js) | Vercel | global edge, primary `bom1` | best DX, free tier covers MVP |
-| API (Fastify) | Railway | `asia-southeast1` (Singapore) closest to BOM | always-on, simple, cheap |
-| AI Worker (Python) | Railway | `asia-southeast1` | colocated with API for low LLM-bound latency |
-| Postgres | Supabase | `ap-south-1` (Mumbai) | DPDP residency + low latency for India users |
-| Redis | Upstash | `ap-south-1` | colocated with DB |
-| Object storage | Supabase Storage | `ap-south-1` | bundled |
-| Cron | Railway cron jobs | `asia-southeast1` | adequate; no extra service |
+| Component          | Provider          | Region                                       | Why                                          |
+| ------------------ | ----------------- | -------------------------------------------- | -------------------------------------------- |
+| Web (Next.js)      | Vercel            | global edge, primary `bom1`                  | best DX, free tier covers MVP                |
+| API (Fastify)      | Railway           | `asia-southeast1` (Singapore) closest to BOM | always-on, simple, cheap                     |
+| AI Worker (Python) | Railway           | `asia-southeast1`                            | colocated with API for low LLM-bound latency |
+| Postgres           | Supabase          | `ap-south-1` (Mumbai)                        | DPDP residency + low latency for India users |
+| Redis              | Upstash           | `ap-south-1`                                 | colocated with DB                            |
+| Object storage     | Supabase Storage  | `ap-south-1`                                 | bundled                                      |
+| Cron               | Railway cron jobs | `asia-southeast1`                            | adequate; no extra service                   |
 
 Why not single-cloud (AWS/GCP)? At our scale and with one operator, the bundled stack (Vercel + Railway + Supabase + Upstash) saves us 30-50 hours/month of ops. We can move later if economics or compliance demand it.
 
@@ -34,6 +34,7 @@ Why not single-cloud (AWS/GCP)? At our scale and with one operator, the bundled 
 - DNS: Cloudflare (free tier — also gets us DDoS protection + a CDN we don't have to think about).
 
 Records:
+
 ```
 voyago.app                     A      → Cloudflare proxy → Vercel
 www.voyago.app                 CNAME  → cname.vercel-dns.com (proxied)
@@ -53,6 +54,7 @@ TLS: automatic via Cloudflare/Vercel/Railway. No manual cert management.
 - **1Password vault** "Voyago" — source of truth, shared with future hires when relevant.
 
 **Rules:**
+
 - No secrets in `.env.example` (placeholders only).
 - No secrets in code, git history, or Slack.
 - Rotate JWT_SECRET every 90 days. Refresh tokens are forced-invalidated on rotation.
@@ -112,7 +114,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: 'pnpm' }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm db:migrate                # apply Drizzle migrations
+      - run: pnpm db:migrate # apply Drizzle migrations
       - run: pnpm turbo lint typecheck test build --concurrency=4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
@@ -212,6 +214,7 @@ eas.json
 - **Over-the-air updates** via EAS Update for non-native changes (JS bundle only).
 
 ### `mobile-build.yml` outline
+
 ```yaml
 on:
   workflow_dispatch:
@@ -232,6 +235,7 @@ jobs:
 ```
 
 ### Codepush-style updates
+
 For minor JS-only fixes, `eas update --channel production --message "..."` rolls out without a store review. Keep this rare; users don't expect silent updates.
 
 ## Container & runtime config
@@ -239,6 +243,7 @@ For minor JS-only fixes, `eas update --channel production --message "..."` rolls
 API and AI worker have Dockerfiles for parity with prod.
 
 `apps/api/Dockerfile`:
+
 ```dockerfile
 FROM node:20-alpine AS base
 RUN corepack enable
@@ -262,6 +267,7 @@ CMD ["node","dist/server.js"]
 ```
 
 `apps/ai-worker/Dockerfile`:
+
 ```dockerfile
 FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -279,53 +285,60 @@ CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","5050","--workers","2"
 
 ## Scaling thresholds & responses
 
-| Trigger | Action |
-|---|---|
-| API CPU > 70% sustained 15min | Scale Railway to 2 replicas, enable session affinity off (we're stateless) |
-| AI worker queue depth > 1K | Scale to 2 worker replicas |
-| Postgres CPU > 70% | Add Supabase read replica, route reads to it from API for non-mutation routes |
-| Redis memory > 70% | Tune BullMQ retention (`removeOnComplete: { age: 24*3600, count: 5000 }`) |
-| Anthropic rate limit hit | Throttle queue concurrency; alert; consider second org account |
-| Single service > 40% of API CPU | Extract that service to its own deploy (architecture supports this) |
-| MAU > 250K | Hire #2; review architecture; consider GCP Cloud Run for API |
-| MAU > 1M | Move to GKE/EKS with Helm charts; the `infrastructure/k8s/` scaffold becomes real |
+| Trigger                         | Action                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| API CPU > 70% sustained 15min   | Scale Railway to 2 replicas, enable session affinity off (we're stateless)        |
+| AI worker queue depth > 1K      | Scale to 2 worker replicas                                                        |
+| Postgres CPU > 70%              | Add Supabase read replica, route reads to it from API for non-mutation routes     |
+| Redis memory > 70%              | Tune BullMQ retention (`removeOnComplete: { age: 24*3600, count: 5000 }`)         |
+| Anthropic rate limit hit        | Throttle queue concurrency; alert; consider second org account                    |
+| Single service > 40% of API CPU | Extract that service to its own deploy (architecture supports this)               |
+| MAU > 250K                      | Hire #2; review architecture; consider GCP Cloud Run for API                      |
+| MAU > 1M                        | Move to GKE/EKS with Helm charts; the `infrastructure/k8s/` scaffold becomes real |
 
 ## Observability
 
 ### Logs
+
 - pino → stdout in containers.
 - Railway log forwarder → BetterStack Logs.
 - Vercel logs → BetterStack via Vercel Log Drains.
 - Retention: 30 days (BetterStack default), aggregations exported nightly to S3 for 1-year archive.
 
 ### Errors
+
 - Sentry for API (`@sentry/node`), mobile (`@sentry/react-native`), web (`@sentry/nextjs`).
 - Source maps uploaded in CI.
 - PII scrubbing on by default; we configure additional scrubbers for `phone`, `email`.
 
 ### Metrics
+
 - Fastify exposes Prometheus `/metrics` (admin auth-gated; only Grafana Cloud IPs scrape).
 - Mobile: Posthog for product metrics.
 - BetterStack for uptime synthetic checks every 30s on `/health` and the marketing page.
 
 ### Tracing
+
 - OpenTelemetry SDK in API + AI worker.
 - Exporter to Honeycomb (free tier sufficient at MVP).
 - Trace context (`traceparent`) propagated to AI worker over HTTP.
 
 ### Dashboards
+
 Grafana Cloud dashboards (folder "voyago"):
+
 - **Overview**: API RPS, p50/p95/p99 latency, error rate, queue depths, active subs.
 - **AI Pipeline**: extractions/min, success rate, p95 duration, cost/day, top failure reasons.
 - **Revenue**: GMV/day per partner, conversion rate, top trips by GMV, refunds.
 - **Health**: DB CPU, Redis memory, Sentry issue count, push delivery rate.
 
 ### Alerting (BetterStack + Sentry → SMS + push to founder's phone)
-| Severity | Trigger | Response |
-|---|---|---|
-| P1 (page) | API down >2min, DB unreachable, Sentry P1 issue | wake founder |
-| P2 (notify) | DLQ depth >10, latency p99 >2s, error rate >2% | next-morning fix |
-| P3 (digest) | Anthropic cost spike, queue lag >5min | weekly review |
+
+| Severity    | Trigger                                         | Response         |
+| ----------- | ----------------------------------------------- | ---------------- |
+| P1 (page)   | API down >2min, DB unreachable, Sentry P1 issue | wake founder     |
+| P2 (notify) | DLQ depth >10, latency p99 >2s, error rate >2%  | next-morning fix |
+| P3 (digest) | Anthropic cost spike, queue lag >5min           | weekly review    |
 
 ## Backups & DR
 
@@ -336,6 +349,7 @@ Grafana Cloud dashboards (folder "voyago"):
 - **Configuration**: `app_config` table is part of the DB → covered by backups.
 
 ### RTO / RPO targets
+
 - RTO: 4 hours (founder available + scripted).
 - RPO: 24 hours (daily backup) — acceptable at MVP scale; tighten to 1 hour with WAL streaming when revenue justifies.
 
@@ -367,27 +381,28 @@ These exist as living docs; each is a numbered scenario with steps and verificat
 
 We set hard alarms (BetterStack + provider-native budgets) at:
 
-| Provider | Soft ceiling/mo | Hard ceiling/mo (alert) |
-|---|---|---|
-| Supabase | $25 (free Pro Plan) | $50 |
-| Railway | $30 | $80 |
-| Upstash | $10 | $30 |
-| Vercel | $20 | $50 |
-| Anthropic | $200 | $500 (kill switch — tier free users to Haiku, then disable extraction) |
-| Google Maps | $50 | $150 |
-| Mapbox | $30 | $100 |
-| Twilio (OTP) | $20 | $80 (rotate to lower-cost provider if hit) |
-| Resend | $0 (free tier covers 3K/day) | $20 |
-| Sentry | $0 (free) | $26 (Team plan) |
-| BetterStack | $0 (free) | $20 |
-| Posthog | $0 (free 1M events) | $20 |
-| **Total target** | **~$385/mo** | **~$1,180/mo** |
+| Provider         | Soft ceiling/mo              | Hard ceiling/mo (alert)                                                |
+| ---------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| Supabase         | $25 (free Pro Plan)          | $50                                                                    |
+| Railway          | $30                          | $80                                                                    |
+| Upstash          | $10                          | $30                                                                    |
+| Vercel           | $20                          | $50                                                                    |
+| Anthropic        | $200                         | $500 (kill switch — tier free users to Haiku, then disable extraction) |
+| Google Maps      | $50                          | $150                                                                   |
+| Mapbox           | $30                          | $100                                                                   |
+| Twilio (OTP)     | $20                          | $80 (rotate to lower-cost provider if hit)                             |
+| Resend           | $0 (free tier covers 3K/day) | $20                                                                    |
+| Sentry           | $0 (free)                    | $26 (Team plan)                                                        |
+| BetterStack      | $0 (free)                    | $20                                                                    |
+| Posthog          | $0 (free 1M events)          | $20                                                                    |
+| **Total target** | **~$385/mo**                 | **~$1,180/mo**                                                         |
 
 Founder reviews actual vs budget every Monday morning. If any line exceeds soft ceiling 2 weeks running, we open a cost-reduction ticket.
 
 ## Anthropic cost controls (special attention)
 
 Most variable cost. We enforce:
+
 - **Per-extraction cap**: $0.20 max via `AI_MAX_COST_USD_PER_EXTRACTION`. Worker aborts if exceeded.
 - **Per-day cap**: $50/day default, configurable per env. When hit, queue is throttled and admin is paged.
 - **Model selection**: free users get Haiku, paid get Sonnet. Both can be downgraded under load.
@@ -403,6 +418,7 @@ Most variable cost. We enforce:
 - Penetration test before any major fundraise.
 
 ### `npm audit` and `pip-audit`
+
 Run weekly via scheduled `dependabot.yml` and a `pip-audit` workflow. Critical CVEs auto-create issues.
 
 ## Compliance hooks
@@ -439,17 +455,17 @@ We never auto-rollback. A human reads the alert and decides.
 
 ## Performance budgets
 
-| Metric | Target |
-|---|---|
-| Mobile cold start to interactive (TTI) | < 2.5s on iPhone 12 |
-| Trips list (cached) | < 350ms |
-| Trip detail (cached) | < 600ms |
-| Trip generation p95 | < 90s |
-| API p95 latency | < 500ms (excluding generation) |
-| API p99 latency | < 1.5s |
-| Web LCP | < 2.5s |
-| Web CLS | < 0.05 |
-| Push delivery latency | < 10s p95 |
+| Metric                                 | Target                         |
+| -------------------------------------- | ------------------------------ |
+| Mobile cold start to interactive (TTI) | < 2.5s on iPhone 12            |
+| Trips list (cached)                    | < 350ms                        |
+| Trip detail (cached)                   | < 600ms                        |
+| Trip generation p95                    | < 90s                          |
+| API p95 latency                        | < 500ms (excluding generation) |
+| API p99 latency                        | < 1.5s                         |
+| Web LCP                                | < 2.5s                         |
+| Web CLS                                | < 0.05                         |
+| Push delivery latency                  | < 10s p95                      |
 
 When we exceed a budget, it becomes a P2 ticket immediately.
 
@@ -469,3 +485,32 @@ When we exceed a budget, it becomes a P2 ticket immediately.
 - [ ] Sentry release tag created.
 - [ ] Posthog feature flag review.
 - [ ] Founder sanity-check: open the app, run F1 (first trip flow).
+
+## Runbook
+
+### DLQ Depth Alert
+
+When a BetterStack alert fires for DLQ depth > 10:
+
+1. Identify the queue: check api logs for `DLQ depth exceeded threshold`
+2. Inspect failed jobs: `redis-cli LRANGE bull:<queue-name>:failed 0 10`
+3. Retry or discard: use BullMQ Board or `LMOVE` to requeue
+4. Root cause: look at the `failedReason` field in the job data
+
+### Circuit Breaker Open Alert
+
+When a circuit opens (log: `OPEN — calls will fail fast`):
+
+1. The external service is unhealthy — check partner status page
+2. Users will receive graceful degraded responses (not 500s)
+3. Breaker auto-resets after 30s (half-open probe)
+4. Manually force-close only if you've confirmed the service is healthy
+
+### Backup Restore (Supabase)
+
+1. Supabase Dashboard → Project → Backups
+2. Select previous day's backup
+3. Point-in-time restore to staging first
+4. Verify migration version matches production
+5. If verified, restore to production in a maintenance window
+6. Expected RTO: < 30 minutes for last-day restore

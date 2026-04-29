@@ -17,6 +17,9 @@ import { loggerPlugin } from './plugins/logger.plugin.js'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.js'
 import { rateLimitPlugin } from './plugins/rate-limit.plugin.js'
 import { healthPlugin } from './plugins/health.plugin.js'
+import { sentryPlugin } from './plugins/sentry.plugin.js'
+import { dlqMonitorPlugin } from './plugins/dlq-monitor.plugin.js'
+import { metricsPlugin } from './plugins/metrics.plugin.js'
 
 export async function buildApp() {
   const app = Fastify({ logger: false, disableRequestLogging: true })
@@ -28,6 +31,9 @@ export async function buildApp() {
   await app.register(errorHandlerPlugin)
   await app.register(rateLimitPlugin)
   await app.register(healthPlugin, { db, redisUrl: env.REDIS_URL })
+  await app.register(sentryPlugin)
+  await app.register(dlqMonitorPlugin)
+  await app.register(metricsPlugin)
 
   const authModule = registerAuthModule(app, { db, env: authEnv })
   registerTripModule(app, { db, auth: authModule })

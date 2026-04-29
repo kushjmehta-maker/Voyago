@@ -33,6 +33,12 @@ const Schema = z.object({
   BOOKING_COM_AFFILIATE_ID: z.string().default('voyago'),
   MMT_AFFILIATE_ID: z.string().default('voyago'),
   AGODA_AFFILIATE_ID: z.string().default('voyago'),
+  // Observability
+  SENTRY_DSN: z.string().url().optional(),
+  OTEL_ENABLED: z.enum(['true', 'false']).default('false'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional(),
+  HONEYCOMB_API_KEY: z.string().optional(),
+  BETTERSTACK_WEBHOOK_URL: z.string().url().optional(),
 })
 
 export const env = Schema.parse(process.env)
