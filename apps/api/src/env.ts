@@ -21,6 +21,11 @@ const Schema = z.object({
   OTP_TEST_BYPASS_DESTINATIONS: z.string().default(''),
   // AI worker
   AI_WORKER_URL: z.string().url().default('http://localhost:8000'),
+  // Place enrichment
+  GOOGLE_PLACES_API_KEY: z.string().optional(),
+  GOOGLE_PLACES_DAILY_BUDGET_USD: z.coerce.number().default(5),
+  OSM_NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org'),
+  OSM_USER_AGENT: z.string().default('voyago-api/1.0 (ops@voyago.app)'),
 })
 
 export const env = Schema.parse(process.env)

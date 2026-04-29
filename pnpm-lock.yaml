@@ -61,6 +61,9 @@ importers:
       '@voyago/media-service':
         specifier: workspace:*
         version: link:../../services/media
+      '@voyago/place-enrichment-service':
+        specifier: workspace:*
+        version: link:../../services/place-enrichment
       '@voyago/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
@@ -390,6 +393,43 @@ importers:
       bcryptjs:
         specifier: ^2.4.3
         version: 2.4.3
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@20.19.39)(terser@5.46.2)
+
+  services/place-enrichment:
+    dependencies:
+      '@voyago/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@voyago/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
+      '@voyago/queue':
+        specifier: workspace:*
+        version: link:../../packages/queue
+      '@voyago/shared-types':
+        specifier: workspace:*
+        version: link:../../packages/shared-types
+      drizzle-orm:
+        specifier: ^0.38.0
+        version: 0.38.4(@types/react@18.3.28)(postgres@3.4.9)(react@18.3.1)
+      fastify:
+        specifier: ^4.28.0
+        version: 4.29.1
+      ioredis:
+        specifier: ^5.4.0
+        version: 5.10.1
+      zod:
+        specifier: ^3.23.0
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.19.39
       typescript:
         specifier: ^5.7.0
         version: 5.9.3

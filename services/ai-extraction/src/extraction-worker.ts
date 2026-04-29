@@ -1,7 +1,7 @@
 import type { Db } from '@voyago/db'
 import { mediaAssets } from '@voyago/db'
 import { eq } from 'drizzle-orm'
-import { createWorker, QUEUES } from '@voyago/queue'
+import { createWorker, createQueue, QUEUES } from '@voyago/queue'
 import type { RedisOptions, Worker } from '@voyago/queue'
 import type { AiExtractionJobData } from './types.js'
 import {
@@ -18,6 +18,8 @@ export function startAiExtractionWorker(
   connection: RedisOptions,
   aiWorkerUrl: string,
 ): Worker {
+  const enrichmentQueue = createQueue(QUEUES.PLACE_ENRICHMENT, connection)
+
   const worker = createWorker<AiExtractionJobData>(
     QUEUES.AI_EXTRACTION,
     async (job) => {
@@ -48,6 +50,22 @@ export function startAiExtractionWorker(
         })
 
         await saveExtractionResult(db, extractionId, result)
+
+        // Enqueue one place-enrichment job per candidate
+        if (result.status !== 'failed') {
+          for (const candidate of result.candidates) {
+            const jobId = `${mediaId}:${candidate.name}`
+            await enrichmentQueue.add(
+              'enrich',
+              { mediaId, candidate },
+              {
+                jobId,
+                attempts: 3,
+                backoff: { type: 'exponential', delay: 5_000 },
+              },
+            )
+          }
+        }
       } catch (err) {
         const reason = err instanceof Error ? err.message : String(err)
         await markExtractionFailed(db, extractionId, reason)
